@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Government Exam Age Calculator (Free)</title>
+<meta name="description" content="Find your exact age on any cut off date and check it against the general age limit for SSC, Railway, Bank, UPSC and Defence exams.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#fff;color:#1d2b33;line-height:1.6}
+header{background:#BBDEF0;padding:28px 16px;border-bottom:6px solid #F08700}
+.wrap{max-width:680px;margin:0 auto}
+main{padding:20px 16px}
+h1{margin:0;font-size:1.7rem}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,select,button{width:100%;padding:12px;font-size:1rem;border:1px solid #9bb;border-radius:8px;background:#fff;color:inherit}
+button{margin-top:18px;background:#F49F0A;border:0;font-weight:700;cursor:pointer}
+#out{margin-top:18px;padding:16px;border-left:6px solid #00A6A6;background:#eef8fc;display:none}
+a{color:#006d6d}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Government Exam Age Calculator</h1>
+<p>Find your exact age on the cut off date given in the exam notice.</p></div></header>
+<main class="wrap">
+<label for="dob">Your date of birth</label><input type="date" id="dob">
+<label for="cut">Cut off date from the notice</label><input type="date" id="cut">
+<label for="exam">Exam</label><select id="exam"></select>
+<label for="cat">Category</label>
+<select id="cat"><option value="0">General or EWS</option><option value="3">OBC (non creamy layer)</option><option value="5">SC or ST</option></select>
+<button id="go">Check my age</button>
+<div id="out" aria-live="polite"></div>
+
+<h2>How it works</h2>
+<p>Every exam notice gives a date on which your age is counted. Enter that date, pick your exam and press the button. Your details stay on your device.</p>
+<p>The age limits here are the general ones. They can change from one notice or post to another, so always read the official notice before you apply. This tool does not cover extra relaxation for persons with disability or ex servicemen.</p>
+
+<h2>More free help from Naukri Wire</h2>
+<ul>
+<li><a href="https://naukriwire.in/tools/government-job-eligibility-checker/">Government job eligibility checker</a></li>
+<li><a href="https://naukriwire.in/tools/government-salary-calculator/">Government salary calculator</a></li>
+<li><a href="https://naukriwire.in/tools/exam-score-calculator/">Negative marking calculator</a></li>
+</ul>
+<p>Made by <a href="https://naukriwire.in/">Naukri Wire</a>.</p>
+</main>
+<script>
+// name, minimum age, maximum age, category relaxation applies
+const EXAMS=[["Only show my age"],["SSC CGL",18,32,1],["SSC CHSL",18,27,1],["SSC MTS",18,25,1],["SSC GD Constable",18,23,1],["SSC CPO",20,25,1],["Railway Group D",18,33,1],["Railway NTPC (12th level)",18,30,1],["Railway NTPC (graduate level)",18,33,1],["IBPS Clerk",20,28,1],["IBPS PO",20,30,1],["SBI PO",21,30,1],["NABARD Grade A",21,30,1],["UPSC Civil Services",21,32,1],["NDA",16.5,19.5,0],["Agniveer",17.5,21,0]];
+function addMonths(d,m){return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+m,d.getUTCDate()));}
+function age(dob,cut){
+  let m=(cut.getUTCFullYear()-dob.getUTCFullYear())*12+cut.getUTCMonth()-dob.getUTCMonth();
+  const clamp=n=>{const x=addMonths(dob,n);return x.getUTCDate()===dob.getUTCDate()?x:new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth(),0));};
+  if(clamp(m)>cut)m--;
+  return {y:Math.floor(m/12),m:m%12,d:Math.round((cut-clamp(m))/864e5)};
+}
+function check(dob,cut,exam,extra){
+  const [name,min,max,relax]=exam; if(min===undefined)return "";
+  const top=max+(relax?extra:0), upper=addMonths(dob,top*12);
+  if(cut<addMonths(dob,min*12))return "You are below the minimum age of "+min+" years for "+name+".";
+  if(cut.getTime()===upper.getTime())return "You turn "+top+" on the cut off date itself. Check the exact birth dates in the notice.";
+  if(cut>upper)return "You are above the age limit of "+top+" years for "+name+".";
+  return "Your age fits the general limit for "+name+" ("+min+" to "+top+" years).";
+}
+if(typeof document!=="undefined"){
+  const $=id=>document.getElementById(id);
+  EXAMS.forEach((e,i)=>$("exam").add(new Option(e[0],i)));
+  $("go").onclick=()=>{
+    const out=$("out"); out.style.display="block";
+    const dob=$("dob").valueAsDate, cut=$("cut").valueAsDate;
+    if(!dob||!cut||dob>=cut){out.textContent="Please enter both dates. The date of birth must be earlier than the cut off date.";return;}
+    const a=age(dob,cut), msg=check(dob,cut,EXAMS[$("exam").value],Number($("cat").value));
+    out.innerHTML="<strong>Your age: "+a.y+" years, "+a.m+" months, "+a.d+" days</strong>"+(msg?"<br>"+msg:"");
+  };
+}
+</script>
+</body>
+</html>
